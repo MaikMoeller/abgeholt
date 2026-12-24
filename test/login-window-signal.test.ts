@@ -83,6 +83,21 @@ describe("Abbruch-Signal im Login-Fenster", () => {
     expect(Date.now() - closedAt).toBeLessThan(3000);
   });
 
+  it("Fenster geschlossen, obwohl der Aufrufer ein eigenes Signal mitgibt: auch dann endet die Prüfung sofort", async () => {
+    const started = checkStarted();
+    const result = interactiveLogin({
+      recipe,
+      session: null,
+      browser: { cdpEndpoint },
+      signal: new AbortController().signal,
+    });
+    const page = await started;
+    const closedAt = Date.now();
+    await page.close();
+    expect(await result).toMatchObject({ status: "cancelled", messageCode: "login_window_closed" });
+    expect(Date.now() - closedAt).toBeLessThan(3000);
+  });
+
   it("Anmeldung geschafft: „ok“ mit der Sitzung, auch wenn das Schließen am Ende das Signal abbricht", async () => {
     const cookie = { name: "sid", value: "beispiel", domain: "example.com", path: "/" };
     const result = await interactiveLogin({
